@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Weather Forecast</title>
+<meta name="theme-color" content="#3e7ed9" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Weather" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+<style>
+  :root{--glass:rgba(255,255,255,.18);--glass-strong:rgba(255,255,255,.28);--text:#fff;--muted:rgba(255,255,255,.78);--line:rgba(255,255,255,.22);--shadow:0 20px 60px rgba(0,0,0,.24)}
+  *{box-sizing:border-box} body{margin:0;min-height:100vh;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(circle at 50% 0%,#7ab8ff 0%,#3e7ed9 38%,#2454a6 76%,#17396f 100%);overflow-x:hidden} body.rain{background:radial-gradient(circle at 50% 0%,#8ba2b8 0%,#526a84 45%,#27394d 100%)} body.cloud{background:radial-gradient(circle at 50% 0%,#a8b9cc 0%,#6f8ead 45%,#3f5d7c 100%)}
+  .wrap{width:min(430px,100%);margin:0 auto;padding:18px 14px 28px}.topbar{display:flex;gap:10px;align-items:center;padding-top:6px}.search{flex:1;border:0;outline:0;color:#fff;border-radius:18px;padding:12px 14px;background:rgba(0,0,0,.16);backdrop-filter:blur(20px);font-size:16px}.search::placeholder{color:rgba(255,255,255,.75)}.btn{border:0;color:white;background:rgba(0,0,0,.18);width:44px;height:44px;border-radius:15px;font-size:20px;backdrop-filter:blur(20px)}
+
+  .savedBox{margin-top:10px}
+  .savedTitle{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.68);font-weight:800;margin:4px 2px 8px}
+  .savedLocations{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .savedLocations::-webkit-scrollbar{display:none}
+  .locChip{border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.16);color:white;border-radius:999px;padding:9px 12px;font-size:14px;white-space:nowrap;backdrop-filter:blur(20px)}
+  .locChip:active{opacity:.7}
+  .locChip.active{background:rgba(255,255,255,.26)}
+
+  .hero{text-align:center;padding:34px 0 18px;text-shadow:0 2px 12px rgba(0,0,0,.22)}.city{font-size:34px;line-height:1.05;font-weight:500;letter-spacing:-.5px}.temp{font-size:88px;line-height:.95;font-weight:200;margin-top:8px;letter-spacing:-6px}.cond{font-size:22px;color:var(--muted);margin-top:6px}.hiLow{font-size:18px;margin-top:6px}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(24px);box-shadow:var(--shadow);margin:12px 0;overflow:hidden}.cardTitle{font-size:13px;letter-spacing:.7px;text-transform:uppercase;color:rgba(255,255,255,.68);padding:13px 16px 8px;font-weight:700}.summary{padding:0 16px 14px;color:rgba(255,255,255,.92);line-height:1.35}.hourly{display:flex;overflow-x:auto;gap:15px;padding:4px 14px 15px;scrollbar-width:none}.hourly::-webkit-scrollbar{display:none}.hour{text-align:center;min-width:46px;font-weight:600}.hour .time{font-size:13px;color:rgba(255,255,255,.75)}.icon{font-size:27px;margin:8px 0 6px}.hour .t{font-size:18px}.hour .rainAmt{font-size:11px;color:#cfefff;margin-top:3px}
+  .daily{padding:0 14px 8px}.day{display:grid;grid-template-columns:76px 34px 38px 1fr 38px 20px;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,.18);padding:11px 0;font-size:17px;cursor:pointer}.day:first-child{border-top:0}.day:active{opacity:.75}.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#65d4ff,#ffd166)}.muted{color:rgba(255,255,255,.72)}.chev{opacity:.55;font-size:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mini{padding:14px 16px;min-height:112px}.mini .label{text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.68);font-size:12px;font-weight:700}.mini .value{font-size:30px;margin-top:12px;font-weight:500}.mini .note{font-size:13px;color:rgba(255,255,255,.74);margin-top:6px}.err{display:none;background:rgba(255,80,80,.22);border:1px solid rgba(255,255,255,.25);padding:12px 14px;border-radius:18px;margin-top:10px}.credit{text-align:center;color:rgba(255,255,255,.55);font-size:12px;margin-top:14px}
+
+  .rainCard{padding:0 14px 14px}
+  .rainSummaryBig{font-size:24px;font-weight:650;margin:2px 0 4px}
+  .rainSub{font-size:13px;color:rgba(255,255,255,.72);line-height:1.3;margin-bottom:12px}
+  .rainChart{display:flex;align-items:flex-end;gap:7px;height:92px;padding:10px 4px 4px;border-radius:18px;background:rgba(0,0,0,.10)}
+  .rainCol{flex:1;min-width:18px;text-align:center}
+  .rainPct{font-size:10px;color:#d7f3ff;height:16px}
+  .rainPill{height:62px;display:flex;align-items:flex-end;justify-content:center}
+  .rainBarIphone{width:9px;border-radius:99px;background:linear-gradient(180deg,#a9efff,#43bfff);min-height:2px;box-shadow:0 0 12px rgba(80,200,255,.22)}
+  .rainTime{font-size:10px;color:rgba(255,255,255,.68);margin-top:4px}
+
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;align-items:flex-end;z-index:10}.sheet.show{display:flex}.panel{width:min(430px,100%);max-height:88vh;margin:0 auto;background:linear-gradient(180deg,rgba(63,111,180,.96),rgba(30,61,113,.98));border:1px solid rgba(255,255,255,.24);border-radius:28px 28px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.35);overflow:hidden;backdrop-filter:blur(28px)}.panelTop{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.16)}.panelTitle{font-size:22px;font-weight:650}.close{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:34px;height:34px;font-size:22px}.panelBody{overflow:auto;max-height:calc(88vh - 64px);padding:14px}.bigStats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px}.stat .label{font-size:12px;text-transform:uppercase;color:rgba(255,255,255,.68);font-weight:700;letter-spacing:.6px}.stat .num{font-size:26px;margin-top:8px}.table{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:20px;overflow:hidden}.row{display:grid;grid-template-columns:58px 48px 1fr 58px;gap:8px;align-items:center;padding:11px 12px;border-top:1px solid rgba(255,255,255,.13)}.row:first-child{border-top:0}.row.head{font-size:12px;text-transform:uppercase;color:rgba(255,255,255,.65);font-weight:800;letter-spacing:.55px}.rainbar{height:8px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}.rainfill{height:100%;background:rgba(155,220,255,.95);border-radius:99px}.small{font-size:12px;color:rgba(255,255,255,.7);margin-top:8px;line-height:1.35}
+</style>
+</head>
+<body>
+<main class="wrap"><div class="topbar"><input id="search" class="search" placeholder="Search city, e.g. Marietta" /><button class="btn" id="geo" title="Use my location">⌖</button></div><div class="savedBox"><div class="savedTitle">Saved Locations</div><div id="savedLocations" class="savedLocations">
+<button class="locChip" id="myLocChip" data-kind="geo">📍 My Location</button>
+<button class="locChip" data-kind="fixed" data-label="Marietta" data-lat="33.9526" data-lon="-84.5499">⭐ Marietta</button>
+<button class="locChip" data-kind="fixed" data-label="Woodstock" data-lat="34.1015" data-lon="-84.5194">⭐ Woodstock</button>
+<button class="locChip" data-kind="fixed" data-label="Canton" data-lat="34.2368" data-lon="-84.4908">⭐ Canton</button>
+</div></div><div id="err" class="err"></div><section class="hero"><div id="city" class="city">Weather</div><div id="temp" class="temp">--°</div><div id="cond" class="cond">Loading forecast…</div><div id="hiLow" class="hiLow">H: --° L: --°</div></section><section class="card"><div class="cardTitle">Hourly Forecast</div><div id="summary" class="summary">Live weather forecast using Open‑Meteo.</div><div id="hourly" class="hourly"></div></section><section class="card"><div class="cardTitle">Precipitation</div><div class="rainCard"><div id="rainSummaryBig" class="rainSummaryBig">--</div><div id="rainSub" class="rainSub">Hourly chance and amount like the iPhone Weather rain view.</div><div id="rainChart" class="rainChart"></div></div><section class="card"><div class="cardTitle">10-Day Forecast · Tap a day for hourly rain & temperature</div><div id="daily" class="daily"></div></section><section class="grid"><div class="card mini"><div class="label">Wind</div><div id="wind" class="value">--</div><div class="note">Current speed</div></div><div class="card mini"><div class="label">Humidity</div><div id="humidity" class="value">--</div><div class="note">Current relative humidity</div></div><div class="card mini"><div class="label">Feels Like</div><div id="feels" class="value">--°</div><div class="note">Apparent temperature</div></div><div class="card mini"><div class="label">Precipitation</div><div id="precip" class="value">--%</div><div class="note">Next hour chance</div></div></section><div class="credit">Not affiliated with Apple. Weather data: Open‑Meteo.</div></main>
+<div id="sheet" class="sheet"><div class="panel"><div class="panelTop"><div id="panelTitle" class="panelTitle">Day details</div><button id="close" class="close">×</button></div><div id="panelBody" class="panelBody"></div></div></div>
+<script>
+const $=id=>document.getElementById(id);let lastData=null;const WMO={0:['Clear','☀️'],1:['Mostly Clear','🌤️'],2:['Partly Cloudy','⛅'],3:['Cloudy','☁️'],45:['Fog','🌫️'],48:['Fog','🌫️'],51:['Light Drizzle','🌦️'],53:['Drizzle','🌦️'],55:['Heavy Drizzle','🌧️'],61:['Light Rain','🌧️'],63:['Rain','🌧️'],65:['Heavy Rain','🌧️'],71:['Light Snow','🌨️'],73:['Snow','🌨️'],75:['Heavy Snow','❄️'],80:['Showers','🌦️'],81:['Showers','🌧️'],82:['Heavy Showers','⛈️'],95:['Thunderstorm','⛈️'],96:['Thunderstorm','⛈️'],99:['Thunderstorm','⛈️']};
+function f(c){return Math.round(c*9/5+32)} function icon(c){return (WMO[c]||['Cloudy','☁️'])[1]} function name(c){return (WMO[c]||['Cloudy','☁️'])[0]} function showErr(m){$('err').style.display='block';$('err').textContent=m} function hideErr(){$('err').style.display='none'} function setTheme(c){document.body.className='';if([61,63,65,80,81,82,95,96,99].includes(c))document.body.classList.add('rain');else if([2,3,45,48].includes(c))document.body.classList.add('cloud')}
+async function geocode(q){const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en&format=json`);const j=await r.json();if(!j.results||!j.results.length)throw new Error('City not found. Try another city name.');const x=j.results[0];return{lat:x.latitude,lon:x.longitude,label:`${x.name}${x.admin1?', '+x.admin1:''}`}}
+async function forecast(lat,lon,label){hideErr();const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&temperature_unit=celsius&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=10`;const r=await fetch(url);const j=await r.json();lastData={j,label};const cur=j.current,d=j.daily,h=j.hourly;setTheme(cur.weather_code);$('city').textContent=label;$('temp').textContent=f(cur.temperature_2m)+'°';$('cond').textContent=name(cur.weather_code);$('hiLow').textContent=`H: ${f(d.temperature_2m_max[0])}° L: ${f(d.temperature_2m_min[0])}°`;$('summary').textContent=`${name(cur.weather_code)} now. Today’s high is ${f(d.temperature_2m_max[0])}° and low is ${f(d.temperature_2m_min[0])}°. Tap any day below to see hourly rain amount and temperature.`;$('wind').textContent=Math.round(cur.wind_speed_10m)+' mph';$('humidity').textContent=cur.relative_humidity_2m+'%';$('feels').textContent=f(cur.apparent_temperature)+'°';$('precip').textContent=(h.precipitation_probability[0]??0)+'%';const nowIndex=Math.max(0,h.time.findIndex(t=>new Date(t)>=new Date()));$('hourly').innerHTML=h.time.slice(nowIndex,nowIndex+24).map((t,i)=>{const k=nowIndex+i,dt=new Date(t),time=i===0?'Now':dt.toLocaleTimeString([],{hour:'numeric'});return `<div class="hour"><div class="time">${time}</div><div class="icon">${icon(h.weather_code[k])}</div><div class="t">${f(h.temperature_2m[k])}°</div><div class="rainAmt">${(h.precipitation[k]??0).toFixed(2)} in</div></div>`}).join('');renderRainChart(nowIndex,12);const minAll=Math.min(...d.temperature_2m_min),maxAll=Math.max(...d.temperature_2m_max);$('daily').innerHTML=d.time.map((t,i)=>{const dt=new Date(t+'T12:00'),day=i===0?'Today':dt.toLocaleDateString([],{weekday:'short'}),lo=f(d.temperature_2m_min[i]),hi=f(d.temperature_2m_max[i]),pct=((d.temperature_2m_max[i]-minAll)/(maxAll-minAll||1))*100,rain=(d.precipitation_sum[i]??0).toFixed(2);return `<div class="day" onclick="openDay(${i})"><div>${day}</div><div class="icon">${icon(d.weather_code[i])}</div><div class="muted">${lo}°</div><div class="bar"><div class="fill" style="width:${Math.max(18,pct)}%"></div></div><div>${hi}°</div><div class="chev">›</div><div style="grid-column:1/-1;font-size:12px;color:rgba(255,255,255,.65);margin-top:-5px">Rain total: ${rain} in · chance max: ${d.precipitation_probability_max[i]??0}%</div></div>`}).join('')}
+
+function renderRainChart(start,count){
+  if(!lastData)return;
+  const h=lastData.j.hourly;
+  const nowIndex=start ?? Math.max(0,h.time.findIndex(t=>new Date(t)>=new Date()));
+  const rows=h.time.slice(nowIndex,nowIndex+count).map((t,i)=>({t,k:nowIndex+i}));
+  const maxRain=Math.max(.01,...rows.map(x=>h.precipitation[x.k]||0));
+  const total=rows.reduce((s,x)=>s+(h.precipitation[x.k]||0),0);
+  const maxChance=Math.max(...rows.map(x=>h.precipitation_probability[x.k]??0));
+  if($('rainSummaryBig')) $('rainSummaryBig').textContent = total>0 ? `${total.toFixed(2)} in expected` : 'No measurable rain soon';
+  if($('rainSub')) $('rainSub').textContent = `Next ${count} hours · highest chance ${maxChance}%`;
+  if($('rainChart')) $('rainChart').innerHTML=rows.map((x,i)=>{
+    const rain=h.precipitation[x.k]||0, prob=h.precipitation_probability[x.k]??0;
+    const barH=Math.max(2,Math.round((rain/maxRain)*62));
+    const tm=i===0?'Now':new Date(h.time[x.k]).toLocaleTimeString([],{hour:'numeric'});
+    return `<div class="rainCol"><div class="rainPct">${prob}%</div><div class="rainPill"><div class="rainBarIphone" style="height:${barH}px;opacity:${prob>0?.95:.25}"></div></div><div class="rainTime">${tm}</div></div>`;
+  }).join('');
+}
+
+function openDay(i){if(!lastData)return;const {j,label}=lastData,d=j.daily,h=j.hourly;const date=d.time[i];const pretty=new Date(date+'T12:00').toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});const rows=h.time.map((t,k)=>({t,k})).filter(x=>x.t.startsWith(date));const total=(d.precipitation_sum[i]??0).toFixed(2),chance=d.precipitation_probability_max[i]??0,hi=f(d.temperature_2m_max[i]),lo=f(d.temperature_2m_min[i]);const maxRain=Math.max(.01,...rows.map(x=>h.precipitation[x.k]||0));$('panelTitle').textContent=pretty;$('panelBody').innerHTML=`<div class="summary">${label} · ${name(d.weather_code[i])} ${icon(d.weather_code[i])}</div><div class="rainChart" style="margin-bottom:12px">${rows.map((x,ii)=>{const k=x.k,rain=h.precipitation[k]||0,prob=h.precipitation_probability[k]??0,barH=Math.max(2,Math.round((rain/maxRain)*62)),tm=ii===0?'12a':new Date(h.time[k]).toLocaleTimeString([],{hour:'numeric'});return `<div class="rainCol"><div class="rainPct">${prob}%</div><div class="rainPill"><div class="rainBarIphone" style="height:${barH}px;opacity:${prob>0?.95:.25}"></div></div><div class="rainTime">${tm}</div></div>`}).join('')}</div><div class="bigStats"><div class="stat"><div class="label">Total rain</div><div class="num">${total} in</div></div><div class="stat"><div class="label">Max chance</div><div class="num">${chance}%</div></div><div class="stat"><div class="label">High</div><div class="num">${hi}°</div></div><div class="stat"><div class="label">Low</div><div class="num">${lo}°</div></div></div><div class="table"><div class="row head"><div>Time</div><div>Temp</div><div>Rain amount</div><div>Chance</div></div>${rows.map(x=>{const k=x.k,tm=new Date(h.time[k]).toLocaleTimeString([],{hour:'numeric'}),rain=h.precipitation[k]||0,prob=h.precipitation_probability[k]??0;return `<div class="row"><div>${tm}</div><div>${f(h.temperature_2m[k])}°</div><div><div>${rain.toFixed(2)} in</div><div class="rainbar"><div class="rainfill" style="width:${Math.round((rain/maxRain)*100)}%"></div></div></div><div>${prob}%</div></div>`}).join('')}</div><div class="small">Rain amount is forecast precipitation per hour. 0.00 in means no measurable rain forecast for that hour.</div>`;$('sheet').classList.add('show')}
+$('close').onclick=()=>$('sheet').classList.remove('show');$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('show')};
+
+const FIXED_LOCATIONS={
+  Marietta:{lat:33.9526,lon:-84.5499,label:'Marietta'},
+  Woodstock:{lat:34.1015,lon:-84.5194,label:'Woodstock'},
+  Canton:{lat:34.2368,lon:-84.4908,label:'Canton'}
+};
+
+function setActiveChip(label){
+  document.querySelectorAll('.locChip').forEach(b=>{
+    b.classList.toggle('active', b.dataset.label===label || (label==='My Location' && b.dataset.kind==='geo'));
+  });
+}
+
+function saveLastLocation(location){
+  localStorage.setItem('weatherLastLocation', JSON.stringify(location));
+}
+
+async function loadFixed(label, save=true){
+  const loc=FIXED_LOCATIONS[label];
+  if(!loc) return loadCity(label, save);
+  setActiveChip(label);
+  if(save) saveLastLocation({type:'fixed',label});
+  await forecast(loc.lat, loc.lon, loc.label);
+}
+
+async function loadGeo(save=true){
+  if(!navigator.geolocation) return showErr('Geolocation is not supported in this browser.');
+  navigator.geolocation.getCurrentPosition(
+    p=>{
+      setActiveChip('My Location');
+      if(save) saveLastLocation({type:'geo',label:'My Location'});
+      forecast(p.coords.latitude,p.coords.longitude,'My Location');
+    },
+    ()=>showErr('Location permission denied. Search by city instead.')
+  );
+}
+
+$('search').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.value.trim()) loadCity(e.target.value.trim(),true);
+});
+
+document.querySelectorAll('.locChip').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.kind==='geo') loadGeo(true);
+  else if(b.dataset.kind==='fixed') loadFixed(b.dataset.label,true);
+  else if(b.dataset.city) loadCity(b.dataset.city,true);
+}));
+
+$('geo').onclick=()=>loadGeo(true);
+
+async function loadCity(q,save=false){
+  try{
+    setActiveChip('');
+    const g=await geocode(q);
+    if(save) saveLastLocation({type:'city',query:q});
+    await forecast(g.lat,g.lon,g.label);
+  }catch(e){showErr(e.message)}
+}
+
+(function startApp(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('weatherLastLocation')||'null');
+    if(saved?.type==='fixed') return loadFixed(saved.label,false);
+    if(saved?.type==='geo') return loadGeo(false);
+    if(saved?.type==='city') return loadCity(saved.query,false);
+  }catch(e){}
+  loadFixed('Marietta',false);
+})();
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
